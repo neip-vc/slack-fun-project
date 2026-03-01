@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@theme {
+  --color-slack-purple: #4A154B;
+  --color-slack-purple-dark: #3A1139;
+  --color-slack-purple-light: #611f69;
+  --color-slack-aubergine: #1a1d21;
+  --color-slack-sidebar: #19171D;
+  --color-slack-sidebar-hover: #27242C;
+  --color-slack-sidebar-active: #1164A3;
+  --color-slack-green: #2BAC76;
+  --color-slack-yellow: #ECB22E;
+  --color-slack-red: #E01E5A;
+  --color-slack-blue: #36C5F0;
+  --color-slack-bg: #1a1d21;
+  --color-slack-chat: #222529;
+  --color-slack-hover: #2c2d31;
+  --color-slack-border: #383a3f;
+  --color-slack-text: #D1D2D3;
+  --color-slack-text-dim: #9B9C9E;
+  --color-slack-text-bright: #FFFFFF;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #383a3f transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #383a3f;
+  border-radius: 3px;
+}
+
+body {
+  background: #1a1d21;
+  color: #D1D2D3;
+}
+
+.message-hover:hover {
+  background: #2c2d31;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-slide-in {
+  animation: slideIn 0.15s ease-out;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.typing-dot {
+  animation: pulse-dot 1.4s infinite;
+}
+
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }

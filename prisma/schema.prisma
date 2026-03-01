@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  password  String
+  avatar    String?
+  status    String   @default("online")
+  statusMsg String   @default("")
+  createdAt DateTime @default(now())
+
+  messages        Message[]
+  reactions       Reaction[]
+  channelMembers  ChannelMember[]
+  dmParticipants  DmParticipant[]
+}
+
+model Channel {
+  id          String   @id @default(cuid())
+  name        String
+  description String   @default("")
+  isPrivate   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  messages Message[]
+  members  ChannelMember[]
+
+  @@unique([name])
+}
+
+model ChannelMember {
+  id        String   @id @default(cuid())
+  userId    String
+  channelId String
+  role      String   @default("member")
+  joinedAt  DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id])
+  channel Channel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, channelId])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  content   String
+  userId    String
+  channelId String?
+  dmId      String?
+  parentId  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  isEdited  Boolean  @default(false)
+
+  user      User       @relation(fields: [userId], references: [id])
+  channel   Channel?   @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  dm        DirectMsg? @relation(fields: [dmId], references: [id], onDelete: Cascade)
+  parent    Message?   @relation("ThreadReplies", fields: [parentId], references: [id])
+  replies   Message[]  @relation("ThreadReplies")
+  reactions Reaction[]
+}
+
+model Reaction {
+  id        String   @id @default(cuid())
+  emoji     String
+  userId    String
+  messageId String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id])
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, messageId, emoji])
+}
+
+model DirectMsg {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  participants DmParticipant[]
+  messages     Message[]
+}
+
+model DmParticipant {
+  id   String @id @default(cuid())
+  dmId String
+  userId String
+
+  dm   DirectMsg @relation(fields: [dmId], references: [id], onDelete: Cascade)
+  user User      @relation(fields: [userId], references: [id])
+
+  @@unique([dmId, userId])
+}
